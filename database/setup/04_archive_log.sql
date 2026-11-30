@@ -1,0 +1,13 @@
+
+ALTER SESSION SET CONTAINER = CDB$ROOT;
+
+
+COLUMN name FORMAT A15
+COLUMN log_mode FORMAT A15
+COLUMN open_mode FORMAT A20
+SELECT dbid, name, log_mode, open_mode 
+FROM v$database;
+
+
+ARCHIVE LOG LIST;
+

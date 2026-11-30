@@ -1,0 +1,26 @@
+
+
+
+ALTER SESSION SET CONTAINER = CDB$ROOT;
+
+
+CREATE PLUGGABLE DATABASE d_20252ima067_prince_pltry_db
+  ADMIN USER pdb_admin IDENTIFIED BY prince
+  ROLES = (DBA)
+  DEFAULT TABLESPACE users
+    DATAFILE SIZE 100M AUTOEXTEND ON NEXT 10M MAXSIZE UNLIMITED
+  FILE_NAME_CONVERT = ('pdbseed', 'd_20252ima067_prince_pltry_db');
+
+
+ALTER PLUGGABLE DATABASE d_20252ima067_prince_pltry_db OPEN;
+
+
+ALTER PLUGGABLE DATABASE d_20252ima067_prince_pltry_db SAVE STATE;
+
+
+COLUMN name FORMAT A35
+COLUMN open_mode FORMAT A12
+COLUMN restricted FORMAT A10
+SELECT name, open_mode, restricted, open_time 
+FROM v$pdbs 
+WHERE name = UPPER('d_20252ima067_prince_pltry_db');
