@@ -1,0 +1,298 @@
+
+TKPROF: Release 21.0.0.0.0 - Development on Wed Dec 2 19:26:51 2026
+
+Copyright (c) 1982, 2021, Oracle and/or its affiliates.  All rights reserved.
+
+Trace file: C:\app\Princ\product\21c\diag\rdbms\xe\xe\trace\xe_ora_3804_PRINCE_TX1.trc
+Sort options: execpu  fchcpu  
+********************************************************************************
+count    = number of times OCI procedure was executed
+cpu      = cpu time in seconds executing 
+elapsed  = elapsed time in seconds executing
+disk     = number of physical reads of buffers from disk
+query    = number of buffers gotten for consistent read
+current  = number of buffers gotten in current mode (usually for update)
+rows     = number of rows processed by the fetch or execute call
+********************************************************************************
+
+SELECT /*+ FULL(c) */ h.diet_id, c.week_no, COUNT(*) AS cnt, AVG(c.egg_weight_g) AS avg_wt
+FROM clutch_observation c
+JOIN hen h ON c.hen_id = h.hen_id
+WHERE c.is_damaged_flag = 'N'
+GROUP BY h.diet_id, c.week_no
+ORDER BY h.diet_id, c.week_no
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.01          0         36          1           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch       14      0.00       0.00          0         45          0         181
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total       16      0.00       0.02          0         81          1         181
+
+Misses in library cache during parse: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 109  
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+       181        181        181  SORT GROUP BY (cr=134 pr=0 pw=0 time=47603 us starts=1 cost=16 size=586976 card=8632)
+      8632       8632       8632   HASH JOIN  (cr=134 pr=0 pw=0 time=122528 us starts=1 cost=14 size=586976 card=8632)
+        40         40         40    TABLE ACCESS FULL HEN (cr=7 pr=0 pw=0 time=49 us starts=1 cost=3 size=1040 card=40)
+      8632       8632       8632    TABLE ACCESS FULL CLUTCH_OBSERVATION (cr=38 pr=0 pw=0 time=2004 us starts=1 cost=11 size=362544 card=8632)
+
+********************************************************************************
+
+SELECT h.hen_id, SUM(ep.eggs_laid) AS total_eggs
+FROM hen h
+JOIN egg_production ep ON h.hen_id = ep.hen_id
+GROUP BY h.hen_id
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          4          0           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch        4      0.00       0.00          0         16          0          40
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        6      0.00       0.00          0         20          0          40
+
+Misses in library cache during parse: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 109  
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+        40         40         40  HASH GROUP BY (cr=16 pr=0 pw=0 time=1248 us starts=1 cost=6 size=36270 card=1395)
+      1395       1395       1395   TABLE ACCESS FULL EGG_PRODUCTION (cr=16 pr=0 pw=0 time=114 us starts=1 cost=5 size=36270 card=1395)
+
+********************************************************************************
+
+SQL ID: 0pgs023t72bmb Plan Hash: 0
+
+ALTER SESSION SET SQL_TRACE = FALSE
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        2      0.00       0.00          0          0          0           0
+
+Misses in library cache during parse: 0
+Parsing user id: 109  
+********************************************************************************
+
+SQL ID: 6bcj0zs1zzpj2 Plan Hash: 4270977031
+
+SELECT /* OPT_DYN_SAMP */ /*+ ALL_ROWS IGNORE_WHERE_CLAUSE 
+  RESULT_CACHE(SNAPSHOT=3600) opt_param('parallel_execution_enabled', 'false')
+   NO_PARALLEL(SAMPLESUB) NO_PARALLEL_INDEX(SAMPLESUB) NO_SQL_TUNE */ 
+  NVL(SUM(C1),0), NVL(SUM(C2),0) 
+FROM
+ (SELECT /*+ NO_PARALLEL("EP") FULL("EP") NO_PARALLEL_INDEX("EP") */ 1 AS C1, 
+  1 AS C2 FROM "PRINCE_ADMIN"."EGG_PRODUCTION" "EP") SAMPLESUB
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch        1      0.00       0.00          0          0          0           1
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        3      0.00       0.00          0          0          0           1
+
+Misses in library cache during parse: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 109     (recursive depth: 1)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         1          1          1  RESULT CACHE  5vn5396z8yusrfwzv2hft3gadn (cr=0 pr=0 pw=0 time=8 us starts=1)
+         0          0          0   SORT AGGREGATE (cr=0 pr=0 pw=0 time=0 us starts=0)
+         0          0          0    TABLE ACCESS FULL EGG_PRODUCTION (cr=0 pr=0 pw=0 time=0 us starts=0 cost=2 size=0 card=82)
+
+********************************************************************************
+
+SQL ID: gmrmzy232fqwy Plan Hash: 2724743367
+
+SELECT /* OPT_DYN_SAMP */ /*+ ALL_ROWS IGNORE_WHERE_CLAUSE 
+  RESULT_CACHE(SNAPSHOT=3600) opt_param('parallel_execution_enabled', 'false')
+   NO_PARALLEL(SAMPLESUB) NO_PARALLEL_INDEX(SAMPLESUB) NO_SQL_TUNE */ 
+  NVL(SUM(C1),0), NVL(SUM(C2),0), COUNT(DISTINCT C3), NVL(SUM(CASE WHEN C3 IS 
+  NULL THEN 1 ELSE 0 END),0) 
+FROM
+ (SELECT /*+ NO_PARALLEL("H") FULL("H") NO_PARALLEL_INDEX("H") */ 1 AS C1, 1 
+  AS C2, "H"."HEN_ID" AS C3 FROM "PRINCE_ADMIN"."HEN" "H") SAMPLESUB
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        3      0.00       0.00          0          0          0           0
+Execute      3      0.00       0.00          0          0          0           0
+Fetch        3      0.00       0.00          0          0          0           3
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        9      0.00       0.00          0          0          0           3
+
+Misses in library cache during parse: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 109     (recursive depth: 1)
+Number of plan statistics captured: 3
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         1          1          1  RESULT CACHE  3cqd1pcsz899g1azpcwg87bw56 (cr=0 pr=0 pw=0 time=12 us starts=1)
+         0          0          0   SORT GROUP BY (cr=0 pr=0 pw=0 time=0 us starts=0)
+         0          0          0    TABLE ACCESS FULL HEN (cr=0 pr=0 pw=0 time=0 us starts=0 cost=2 size=1066 card=82)
+
+********************************************************************************
+
+SQL ID: 1jhrn7s4pwstu Plan Hash: 445310372
+
+SELECT /* OPT_DYN_SAMP */ /*+ ALL_ROWS IGNORE_WHERE_CLAUSE 
+  RESULT_CACHE(SNAPSHOT=3600) opt_param('parallel_execution_enabled', 'false')
+   NO_PARALLEL(SAMPLESUB) NO_PARALLEL_INDEX(SAMPLESUB) NO_SQL_TUNE */ 
+  NVL(SUM(C1),0), NVL(SUM(C2),0) 
+FROM
+ (SELECT /*+ IGNORE_WHERE_CLAUSE NO_PARALLEL("C") FULL("C") 
+  NO_PARALLEL_INDEX("C") */ 1 AS C1, CASE WHEN "C"."IS_DAMAGED_FLAG"='N' THEN 
+  1 ELSE 0 END AS C2 FROM "PRINCE_ADMIN"."CLUTCH_OBSERVATION" "C") SAMPLESUB
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch        1      0.00       0.00          0         38          0           1
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        3      0.00       0.00          0         38          0           1
+
+Misses in library cache during parse: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 109     (recursive depth: 1)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         1          1          1  RESULT CACHE  01p7fj8upfsmn3sfw89pn0sxtq (cr=38 pr=0 pw=0 time=969 us starts=1)
+         1          1          1   SORT AGGREGATE (cr=38 pr=0 pw=0 time=938 us starts=1)
+      9607       9607       9607    TABLE ACCESS FULL CLUTCH_OBSERVATION (cr=38 pr=0 pw=0 time=294 us starts=1 cost=2 size=246 card=82)
+
+********************************************************************************
+
+SQL ID: c6a97v59x1zmt Plan Hash: 893725084
+
+SELECT /* OPT_DYN_SAMP */ /*+ ALL_ROWS IGNORE_WHERE_CLAUSE 
+  RESULT_CACHE(SNAPSHOT=3600) opt_param('parallel_execution_enabled', 'false')
+   NO_PARALLEL(SAMPLESUB) NO_PARALLEL_INDEX(SAMPLESUB) NO_SQL_TUNE */ 
+  NVL(SUM(C1),0), NVL(SUM(C2),0) 
+FROM
+ (SELECT /*+ NO_PARALLEL("H") FULL("H") NO_PARALLEL_INDEX("H") */ 1 AS C1, 1 
+  AS C2 FROM "PRINCE_ADMIN"."HEN" "H") SAMPLESUB
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        2      0.00       0.00          0          0          0           0
+Execute      2      0.00       0.00          0          0          0           0
+Fetch        2      0.00       0.00          0          0          0           2
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        6      0.00       0.00          0          0          0           2
+
+Misses in library cache during parse: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 109     (recursive depth: 1)
+Number of plan statistics captured: 2
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         1          1          1  RESULT CACHE  1u0q1wr596h28bwyuq4w6hswz7 (cr=0 pr=0 pw=0 time=6 us starts=1)
+         0          0          0   SORT AGGREGATE (cr=0 pr=0 pw=0 time=0 us starts=0)
+         0          0          0    TABLE ACCESS FULL HEN (cr=0 pr=0 pw=0 time=0 us starts=0 cost=2 size=0 card=82)
+
+********************************************************************************
+
+SQL ID: 7pq3qp1b42f44 Plan Hash: 3595349775
+
+SELECT /* OPT_DYN_SAMP */ /*+ ALL_ROWS IGNORE_WHERE_CLAUSE 
+  RESULT_CACHE(SNAPSHOT=3600) opt_param('parallel_execution_enabled', 'false')
+   NO_PARALLEL(SAMPLESUB) NO_PARALLEL_INDEX(SAMPLESUB) NO_SQL_TUNE */ 
+  NVL(SUM(C1),0), NVL(SUM(C2),0), COUNT(DISTINCT C3), NVL(SUM(CASE WHEN C3 IS 
+  NULL THEN 1 ELSE 0 END),0) 
+FROM
+ (SELECT /*+ IGNORE_WHERE_CLAUSE NO_PARALLEL("C") FULL("C") 
+  NO_PARALLEL_INDEX("C") */ 1 AS C1, CASE WHEN "C"."IS_DAMAGED_FLAG"='N' THEN 
+  1 ELSE 0 END AS C2, "C"."HEN_ID" AS C3 FROM 
+  "PRINCE_ADMIN"."CLUTCH_OBSERVATION" "C") SAMPLESUB
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        3      0.00       0.00          0          0          0           0
+Execute      3      0.00       0.00          0          0          0           0
+Fetch        3      0.00       0.00          0         38          0           3
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        9      0.00       0.00          0         38          0           3
+
+Misses in library cache during parse: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 109     (recursive depth: 1)
+Number of plan statistics captured: 3
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         1          1          1  RESULT CACHE  2f9gcrsv5128ya6js13w7x65dc (cr=13 pr=0 pw=0 time=877 us starts=1)
+         0          0          1   SORT GROUP BY (cr=13 pr=0 pw=0 time=852 us starts=0)
+         0       3202       9607    TABLE ACCESS FULL CLUTCH_OBSERVATION (cr=13 pr=0 pw=0 time=118 us starts=0 cost=2 size=1312 card=82)
+
+
+
+
+********************************************************************************
+
+OVERALL TOTALS FOR ALL NON-RECURSIVE STATEMENTS
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        3      0.00       0.01          0         40          1           0
+Execute      3      0.00       0.00          0          0          0           0
+Fetch       18      0.00       0.00          0         61          0         221
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total       24      0.01       0.02          0        101          1         221
+
+Misses in library cache during parse: 2
+
+
+OVERALL TOTALS FOR ALL RECURSIVE STATEMENTS
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse       45      0.02       0.03          0          0          0           0
+Execute     60      0.04       0.05          0          2          3           1
+Fetch       74      0.00       0.00          0        221          0          64
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total      179      0.08       0.09          0        223          3          65
+
+Misses in library cache during parse: 26
+Misses in library cache during execute: 25
+
+   13  user  SQL statements in session.
+   24  internal SQL statements in session.
+   37  SQL statements in session.
+********************************************************************************
+Trace file: C:\app\Princ\product\21c\diag\rdbms\xe\xe\trace\xe_ora_3804_PRINCE_TX1.trc
+Trace file compatibility: 12.2.0.0
+Sort options: execpu  fchcpu  
+       1  session in tracefile.
+      13  user  SQL statements in trace file.
+      24  internal SQL statements in trace file.
+      37  SQL statements in trace file.
+      30  unique SQL statements in trace file.
+     583  lines in trace file.
+       0  elapsed seconds in trace file.
+
+
