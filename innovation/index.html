@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Poultry Farm Oracle Live Dashboard | Prince (20252IMA067)</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc;
+    --muted: #94a3b8; --accent: #f59e0b; --green: #10b981; --red: #ef4444; --blue: #3b82f6;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  header { background: linear-gradient(90deg, #0f172a, #1e3a8a); padding: 18px 28px; border-bottom: 2px solid var(--accent); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header .sub { font-size: 12.5px; color: #cbd5e1; margin-top: 3px; }
+  .pill { padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
+  .pill-deny { background: rgba(239,68,68,.2); color: #fca5a5; border: 1px solid var(--red); }
+  .pill-ok { background: rgba(16,185,129,.2); color: #6ee7b7; border: 1px solid var(--green); }
+  .container { max-width: 1360px; margin: 22px auto; padding: 0 20px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .kpi .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .kpi .val { font-size: 26px; font-weight: 700; margin: 6px 0 2px; color: var(--accent); }
+  .kpi .hint { font-size: 11.5px; color: #cbd5e1; }
+  .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; margin-bottom: 22px; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+  .panel h2 { margin: 0 0 14px; font-size: 16px; color: #f8fafc; border-bottom: 1px solid var(--border); padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; }
+  .bar-row { margin-bottom: 10px; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+  .bar-track { background: #0f172a; height: 12px; border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--green)); border-radius: 6px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  input, select { width: 100%; padding: 9px 10px; border-radius: 6px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 13px; }
+  button { background: var(--accent); color: #0f172a; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13.5px; }
+  button:hover { filter: brightness(1.08); }
+  .btn-sec { background: #334155; color: #f8fafc; font-weight: 600; padding: 6px 12px; font-size: 12px; }
+  .msg-box { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12.5px; font-family: Consolas, monospace; display: none; }
+  .msg-err { background: rgba(239,68,68,.18); border: 1px solid var(--red); color: #fecaca; display: block; }
+  .msg-ok { background: rgba(16,185,129,.18); border: 1px solid var(--green); color: #a7f3d0; display: block; }
+  .badge { padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+  .b-allow { background: rgba(16,185,129,.2); color: #6ee7b7; }
+  .b-deny { background: rgba(239,68,68,.2); color: #fca5a5; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Poultry Farm Management &amp; Production Live Portal</h1>
+    <div class="sub">Connected Live to Oracle 21c PDB: <strong id="pdbName">Loading...</strong> | Student: IRIHO BAHATI Prince (20252IMA067)</div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <span id="ruleBadge" class="pill pill-deny">Checking DML Rule...</span>
+    <button class="btn-sec" onclick="loadDashboard()">Refresh Live Data</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Active Laying Hens</div><div class="val" id="kHens">-</div><div class="hint">Hy-Line Brown (5 CP Diets)</div></div>
+    <div class="kpi"><div class="lbl">Cleaned Clutch Eggs</div><div class="val" id="kClutches">-</div><div class="hint">From 9,608 raw observations</div></div>
+    <div class="kpi"><div class="lbl">Egg Trays in Stock</div><div class="val" id="kStock">-</div><div class="hint">Large + Medium + Small Trays</div></div>
+    <div class="kpi"><div class="lbl">Completed Revenue</div><div class="val" id="kRev">-</div><div class="hint">Across Rwandan Districts (RWF)</div></div>
+    <div class="kpi"><div class="lbl">16% CP Diet FCR</div><div class="val" id="kFcr">-</div><div class="hint">Live via PL/SQL fn_calc_diet_fcr</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Egg Production by Crude Protein Diet (3NF Summary View)</h2>
+      <div id="dietBars">Loading diet production data...</div>
+      <h2 style="margin-top:22px;">District Revenue Breakdown</h2>
+      <div id="districtBars">Loading district revenue...</div>
+    </div>
+
+    <div class="panel">
+      <h2>Clerk Sales Order Entry (Calls <code>pkg_poultry_ops.sp_process_sale</code>)</h2>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:0;">
+        Business rules &amp; weekday/holiday locks are enforced inside Oracle PL/SQL triggers.
+      </p>
+      <div class="form-grid">
+        <div>
+          <label>Customer</label>
+          <select id="fCust">
+            <option value="CUST-001">CUST-001 - Kigali Mart Ltd (Gasabo)</option>
+            <option value="CUST-002">CUST-002 - Simba Supermarket (Nyarugenge)</option>
+            <option value="CUST-003">CUST-003 - Bourbon Coffee (Kicukiro)</option>
+            <option value="CUST-008">CUST-008 - Rubavu Lakefront Hotel (Rubavu)</option>
+          </select>
+        </div>
+        <div>
+          <label>Product SKU</label>
+          <select id="fProd">
+            <option value="P-EGG-LG">P-EGG-LG - Large Table Eggs (4,500 RWF)</option>
+            <option value="P-EGG-MD">P-EGG-MD - Medium Table Eggs (4,000 RWF)</option>
+            <option value="P-EGG-SM">P-EGG-SM - Small Pullet Eggs (3,500 RWF)</option>
+          </select>
+        </div>
+        <div>
+          <label>Quantity (Trays)</label>
+          <input type="number" id="fQty" value="10" min="1" max="500">
+        </div>
+        <div>
+          <label>Payment Mode</label>
+          <select id="fMode">
+            <option value="MOMO">MTN / Airtel MoMo</option>
+            <option value="BANK_TRANSFER">Bank Transfer</option>
+            <option value="CASH">Cash</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px;align-items:center;">
+        <button onclick="submitOrder()">Submit Order to Oracle PDB</button>
+      </div>
+      <div id="orderMsg" class="msg-box"></div>
+
+      <h2 style="margin-top:22px;">Live Product Inventory</h2>
+      <table>
+        <thead><tr><th>SKU</th><th>Product</th><th>Price (RWF)</th><th>Stock</th><th>Reorder</th></tr></thead>
+        <tbody id="invBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Live Security &amp; Trigger Audit Log (<code>AUDIT_LOG</code>) <span style="font-size:12px;color:var(--muted);">Persisted via PRAGMA AUTONOMOUS_TRANSACTION</span></h2>
+    <table>
+      <thead><tr><th>ID</th><th>Timestamp</th><th>User</th><th>Table</th><th>Operation</th><th>Record</th><th>Result</th><th>Reason</th></tr></thead>
+      <tbody id="auditBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+async function loadDashboard() {
+  const res = await fetch('/api/dashboard');
+  const d = await res.json();
+  document.getElementById('pdbName').textContent = d.pdbName || 'D_20252IMA067_PRINCE_PLTRY_DB';
+
+  const rb = document.getElementById('ruleBadge');
+  const allowed = (d.ruleStatus || '').startsWith('ALLOWED');
+  rb.className = 'pill ' + (allowed ? 'pill-ok' : 'pill-deny');
+  rb.textContent = d.ruleStatus || 'DENIED';
+
+  document.getElementById('kHens').textContent = d.kpis.hens;
+  document.getElementById('kClutches').textContent = Number(d.kpis.clutches).toLocaleString();
+  document.getElementById('kStock').textContent = Number(d.kpis.eggTrays).toLocaleString();
+  document.getElementById('kRev').textContent = Number(d.kpis.revenueRwf).toLocaleString() + ' RWF';
+  document.getElementById('kFcr').textContent = d.kpis.fcr16;
+
+  const maxEggs = Math.max(...d.diets.map(x => Number(x.totalEggs)), 1);
+  document.getElementById('dietBars').innerHTML = d.diets.map(x => `
+    <div class="bar-row">
+      <div class="bar-meta"><span><strong>${x.cp}% CP Diet</strong> (${x.hens} hens)</span><span>${Number(x.totalEggs).toLocaleString()} eggs | avg ${x.avgEggs}/wk</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(Number(x.totalEggs)/maxEggs*100).toFixed(1)}%"></div></div>
+    </div>`).join('');
+
+  const maxDist = Math.max(...d.districts.map(x => Number(x.revenue)), 1);
+  document.getElementById('districtBars').innerHTML = d.districts.map(x => `
+    <div class="bar-row">
+      <div class="bar-meta"><span><strong>${x.district}</strong> (${x.orders} orders)</span><span>${Number(x.revenue).toLocaleString()} RWF</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(Number(x.revenue)/maxDist*100).toFixed(1)}%;background:linear-gradient(90deg,#f59e0b,#ef4444)"></div></div>
+    </div>`).join('');
+
+  document.getElementById('invBody').innerHTML = d.inventory.map(r => `
+    <tr><td><code>${r.id}</code></td><td>${r.name}</td><td>${Number(r.price).toLocaleString()}</td><td><strong>${r.stock}</strong></td><td>${r.reorder}</td></tr>`).join('');
+
+  document.getElementById('auditBody').innerHTML = d.audits.map(a => `
+    <tr>
+      <td>${a.id}</td><td>${a.ts}</td><td>${a.user}</td><td>${a.table}</td><td>${a.op}</td><td>${a.rec}</td>
+      <td><span class="badge ${a.res==='ALLOWED'?'b-allow':'b-deny'}">${a.res}</span></td>
+      <td>${a.reason}</td>
+    </tr>`).join('');
+}
+
+async function submitOrder() {
+  const msg = document.getElementById('orderMsg');
+  msg.className = 'msg-box';
+  msg.textContent = 'Executing pkg_poultry_ops.sp_process_sale in Oracle...';
+  msg.style.display = 'block';
+  const payload = {
+    customer_id: document.getElementById('fCust').value,
+    product_id: document.getElementById('fProd').value,
+    quantity: Number(document.getElementById('fQty').value),
+    payment_mode: document.getElementById('fMode').value
+  };
+  const res = await fetch('/api/place-order', {
+    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (data.ok) {
+    msg.className = 'msg-box msg-ok';
+    msg.textContent = data.message;
+  } else {
+    msg.className = 'msg-box msg-err';
+    msg.textContent = data.message;
+  }
+  await loadDashboard();
+}
+
+loadDashboard();
+</script>
+</body>
+</html>
