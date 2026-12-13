@@ -1,0 +1,41 @@
+<mxfile host="app.diagrams.net" modified="2026-12-13T09:02:00.000Z" agent="diagrams.net" version="24.0.0">
+  <diagram id="poultry-data-pipeline" name="8-Stage Data Pipeline">
+    <mxGraphModel dx="1800" dy="980" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="980" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="s1" value="STAGE 1 [Phase 0, II]&#xa;DATA SOURCE&#xa;• Cabezas-Garcia et al. (2022) CC-BY 4.0&#xa;• 4 raw files in data/raw/ (~189 KB)&#xa;• 12,668 total rows (zero PII)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#1e3a8a;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="140" width="370" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="s2" value="STAGE 2 [Phase II]&#xa;QUALITY CHECK &amp; DESIGN&#xa;• Audited in dataset_card.md (976 '*' + 1 bad Week='*')&#xa;• Normalized UNF -&gt; 3NF (12 entities)&#xa;• Crow's-foot ERD + Data Dictionary" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0f9ff;strokeColor=#0369a1;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="490" y="140" width="370" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3" value="STAGE 3 [Phase III]&#xa;ORACLE PDB CREATION&#xa;• PDB: D_20252IMA067_PRINCE_PLTRY_DB&#xa;• Admin: PRINCE_ADMIN (DBA role)&#xa;• Tablespaces: POULTRY_DATA, POULTRY_IDX, TEMP" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdfa;strokeColor=#0f766e;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="930" y="140" width="370" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="s4" value="STAGE 4 [Phase IV]&#xa;CLEANING &amp; LOADING&#xa;• 05_staging_load: 12,668 text rows (0 rejected)&#xa;• 06_clean: Trimmed CR/spaces, '*' -&gt; NULL&#xa;• 07_load_tables: 9,607 clutch rows, 117 constraints" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#16a34a;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1370" y="140" width="370" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="s5" value="STAGE 5 [Phase V]&#xa;PL/SQL BUSINESS LOGIC&#xa;• 4 Procedures + SAVEPOINT rollback proof&#xa;• 4 Functions (FCR=2.162, laying rate=80.41%)&#xa;• PKG_POULTRY_OPS + BULK COLLECT/FORALL&#xa;• 4 Window Function analyses" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f3ff;strokeColor=#7c3aed;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="490" width="370" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="s6" value="STAGE 6 [Phase VI]&#xa;RULES, SECURITY &amp; AUDITING&#xa;• HOLIDAYS + fn_check_dml_rule (Mon-Fri &amp; Holidays)&#xa;• 2 Simple Triggers + 1 Compound Trigger&#xa;• Autonomous AUDIT_LOG (ALLOWED/DENIED)&#xa;• TKPROF Trace + POULTRY_CLERK + SQLi bind vars" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="490" y="490" width="370" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="s7" value="STAGE 7 [Phase VII]&#xa;INTERACTIVE INNOVATION&#xa;• Live Web Dashboard (http://localhost:8085/)&#xa;• PowerShell + SQL*Plus live PDB bridge&#xa;• Calls pkg_poultry_ops.sp_process_sale&#xa;• Enforces Phase VI triggers live" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="930" y="490" width="370" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="s8" value="STAGE 8 [Phase VII]&#xa;FINAL RESULTS &amp; DECISIONS&#xa;• Real-time KPIs: 40 Hens, 1,395 Curves, 120+ Orders&#xa;• FCR &amp; CP curve analytics optimize feed costs&#xa;• Zero negative stock &amp; tamper-proof audit trail&#xa;• District revenue trends &amp; restock alerts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1370" y="490" width="370" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="s1" target="s2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="s2" target="s3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="s3" target="s4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="s4" target="s5"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="s5" target="s6"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="s6" target="s7"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="s7" target="s8"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
